@@ -53,3 +53,17 @@ export async function login(req, res, next) {
     next(error);
   }
 }
+
+export async function loginWithGoogle(req, res, next) {
+  try {
+    const { idToken } = req.body;
+    const token = await authService.loginWithGoogle(idToken);
+    res.json({
+      message: "Login with Google successful.",
+      success: true,
+      token,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
