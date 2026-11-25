@@ -4,7 +4,7 @@ import { otpTemplate } from "../../templates/emails/otp.template.js";
 import * as userRepository from "../user/user.repository.js";
 import * as authRepository from "./auth.repository.js";
 
-import { convertToMS } from "./../../common/utils/time.js";
+import { convertToSeconds } from "./../../common/utils/time.js";
 import { verifyGoogleToken } from "../../common/utils/google.auth.js";
 import { comparePassword, hashPassword } from "../../common/utils/bcrypt.js";
 import { generateToken } from "../../common/utils/jwt.js";
@@ -38,7 +38,7 @@ export async function register(userData) {
   await authRepository.createOTP(
     code,
     savedUser._id,
-    Date.now() + convertToMS(10, "m"),
+    convertToSeconds(10, "m"),
   );
 
   // 6. Send verification email
@@ -60,11 +60,15 @@ export async function verifyAccount(email, code) {
   const user = await userRepository.findUserByEmail(email);
   // 2 - If user not found, throw error
   if (!user) throw userNotFoundError;
+  // 2.1 - check if user already verified
+  if (user.isVerified) {
+    throw new Error("User is already verified");
+  }
   // 3 - Find OTP by userId and code
-  const otp = await authRepository.findOTPByUserId(user._id);
+  const cachedCode = await authRepository.findOTPByUserId(user._id);
   // 4 - If OTP not found or expired, throw error
-  if (!otp) throw otpNotFoundError;
-  if (otp.code !== code) throw invalidOTPError;
+  if (!cachedCode) throw otpNotFoundError;
+  if (cachedCode !== code) throw invalidOTPError;
   // 5 - If OTP is valid, update user's isVerified field to true
   await userRepository.updateUser(user._id, { isVerified: true });
   // 6 - Delete the OTP after successful verification
@@ -76,16 +80,16 @@ export async function resendOTP(email) {
   const user = await userRepository.findUserByEmail(email);
   // 2 - If user not found, throw error
   if (!user) throw userNotFoundError;
+  // 2.1 - check if user already verified
+  if (user.isVerified) {
+    throw new Error("User is already verified");
+  }
   // 3 - delete any existing OTP for the user
   await authRepository.deleteOTPByUserId(user._id);
   // 4 - Generate new OTP
   const code = generateOTP();
   // 5 - Save new OTP (expires in 10 minutes)
-  await authRepository.createOTP(
-    code,
-    user._id,
-    Date.now() + convertToMS(5, "m"),
-  );
+  await authRepository.createOTP(code, user._id, convertToSeconds(5, "m"));
   // 6 - Send verification email
   await sendEmail(
     user.email,

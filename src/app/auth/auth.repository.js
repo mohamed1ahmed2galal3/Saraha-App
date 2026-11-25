@@ -1,19 +1,11 @@
-import { OTP } from "./../../common/db/otp.model.js";
-export async function createOTP(code, userId, expiresAt) {
-  return await OTP.create({
-    code,
-    userId,
-    expiresAt,
-  });
+import * as redis from "./../../common/cache/redis.js";
+export async function createOTP(code, userId, ttl) {
+  return await redis.set(`OTP:${userId}`, code, ttl);
 }
 export async function findOTPByUserId(userId) {
-  return await OTP.findOne({ userId });
+  return await redis.get(`OTP:${userId}`);
 }
 
 export async function deleteOTPByUserId(userId) {
-  return await OTP.deleteOne({ userId });
-}
-
-export async function deleteAllOTPsByUserId(userId) {
-  return await OTP.deleteMany({ userId });
+  return await redis.del(`OTP:${userId}`);
 }
