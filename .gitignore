@@ -3,7 +3,7 @@
 node_modules/
 
 # Environment variables
-.env
+in this project the .env will be uploaded <required from monitor>
 .env.*
 !.env.example
 
@@ -34,3 +34,6 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Uploads
+uploads

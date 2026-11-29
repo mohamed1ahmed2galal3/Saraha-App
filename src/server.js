@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import "./common/db/connection.js";
 import mongoose from "mongoose";

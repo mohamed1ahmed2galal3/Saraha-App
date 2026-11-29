@@ -1,3 +1,3 @@
 import mongoose from "mongoose";
 
-mongoose.connect("mongodb://127.0.0.1:27017/saraha");
+mongoose.connect(process.env.DB_URL);
