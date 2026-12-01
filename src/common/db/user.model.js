@@ -17,6 +17,10 @@ const schema = new Schema(
         return this.provider === "local";
       },
     },
+    profilePicture: {
+      type: String,
+      default: null,
+    },
     provider: {
       type: String,
       enum: ["local", "google", "facebook"],

@@ -6,6 +6,9 @@ export async function findUserByEmail(email) {
 export async function createUser(userData) {
   return User.create(userData);
 }
+export async function findUserById(userId) {
+  return User.findById(userId);
+}
 
 export async function updateUser(userId, updateData) {
   return User.findByIdAndUpdate(userId, updateData, {
